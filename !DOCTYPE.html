@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charliesvensk.se</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:white}
+header{background:#17243a;padding:22px;text-align:center}
+header h1{margin:0;color:#7dd3fc}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px;background:#1e293b}
+button{border:0;border-radius:9px;padding:11px 16px;background:#38bdf8;color:#071827;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#7dd3fc}
+input{padding:12px;border-radius:8px;border:1px solid #64748b;margin:5px;max-width:100%}
+main{max-width:950px;margin:25px auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.card,.panel{background:#1e293b;padding:20px;border-radius:14px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.big{font-size:30px;font-weight:bold}
+h2{color:#7dd3fc}
+.gameboard{display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center}
+.cell{height:85px;font-size:30px;background:#334155;color:white}
+#snakeCanvas,#runnerCanvas{background:#020617;max-width:100%;border-radius:10px;display:block;margin:12px auto}
+.codeitem{background:#334155;padding:10px;margin:6px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+footer{text-align:center;padding:25px;color:#94a3b8}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌟 Charliesvensk.se</h1>
+<p>Välkommen till min webbplats!</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">🏠 Startsida</button>
+<button onclick="showPage('counter')">🔢 Räknare</button>
+<button onclick="showPage('wheel')">🎡 Spinning Wheel</button>
+<button onclick="showPage('games')">🎮 Spelportal</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="card" style="text-align:center;background:#14532d">
+<h1>🎄 GOD JUL! 🎅</h1>
+<p>Välkommen till Charliesvensk.se!</p>
+</div>
+<h2>Vad vill du göra?</h2>
+<div class="cards">
+<div class="card">
+<h2>🔢 Räknare</h2>
+<p>Skapa egna räknare.</p>
+<button onclick="showPage('counter')">Öppna</button>
+</div>
+<div class="card">
+<h2>🎡 Spinning Wheel</h2>
+<p>Snurra fram ett slumpmässigt val.</p>
+<button onclick="showPage('wheel')">Öppna</button>
+</div>
+<div class="card">
+<h2>🎮 Spelportal</h2>
+<p>Spela roliga minispel.</p>
+<button onclick="showPage('games')">Öppna</button>
+</div>
+</div>
+</section>
+
+<section id="counter" class="page">
+<h2>🔢 Räknare</h2>
+<input id="counterName" placeholder="Namn på räknaren">
+<button onclick="addCounter()">Skapa räknare</button>
+<div id="counterList"></div>
+</section>
+
+<section id="wheel" class="page">
+<h2>🎡 Spinning Wheel</h2>
+<p>Lägg till alternativ och snurra hjulet.</p>
+<input id="wheelInput" placeholder="Skriv ett alternativ">
+<button onclick="addWheelOption()">Lägg till</button>
+<button onclick="clearWheel()">Rensa alla</button>
+<div class="panel">
+<div id="wheelResult" class="big">🎡</div>
+<button onclick="spinWheel()">SNURRA!</button>
+</div>
+<ul id="wheelList"></ul>
+</section>
+
+<section id="games" class="page">
+<h2>🎮 Spelportal</h2>
+<div class="panel">
+<h3>Fråga Charlie om en spelkod</h3>
+<p>Skriv din kod här för att öppna spelen.</p>
+<input id="gameCodeInput" placeholder="Skriv spelkod">
+<button onclick="redeemGameCode()">Skicka kod</button>
+<p id="codeMessage"></p>
+</div>
+
+<div id="adminPanel" class="panel" style="display:none">
+<h2>🔐 Administratörspanel</h2>
+<p>Du är inne som administratör. Här kan du skapa spelkoder.</p>
+<label>Hur många koder vill du skapa?</label><br>
+<input id="codeAmount" type="number" min="1" max="100" value="5">
+<button onclick="createGameCodes()">Skapa koder</button>
+<button onclick="closeAdmin()">Stäng panelen</button>
+<div id="createdMessage"></div>
+<h3>Skapade spelkoder</h3>
+<div id="gameCodeList"></div>
+</div>
+
+<div id="gameArea" style="display:none">
+<h2>🎉 Spelen är upplåsta!</h2>
+<div class="cards">
+<div class="card">
+<h3>🐍 Snake</h3>
+<button onclick="openGame('snake')">Spela</button>
+</div>
+<div class="card">
+<h3>❎ Tre i rad</h3>
+<button onclick="openGame('tic')">Spela</button>
+</div>
+<div class="card">
+<h3>⚡ Mega-löparen</h3>
+<button onclick="openGame('runner')">Spela</button>
+</div>
+<div class="card">
+<h3>⏱️ Reflexspel</h3>
+<button onclick="openGame('reflex')">Spela</button>
+</div>
+</div>
+<div id="gameScreen" class="panel" style="display:none">
+<button onclick="closeGame()">⬅ Till spelen</button>
+<div id="gameContent"></div>
+</div>
+</div>
+</section>
+
+</main>
+<footer>© Charliesvensk.se</footer>
+
+<script>
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+// RÄKNARE
+let counters=JSON.parse(localStorage.getItem('charlieRaknarensData')||'[]');
+function saveCounters(){
+ localStorage.setItem('charlieRaknarensData',JSON.stringify(counters));
+ renderCounters();
+}
+function addCounter(){
+ let name=document.getElementById('counterName').value.trim();
+ if(!name)return;
+ counters.push({name,value:0});
+ document.getElementById('counterName').value='';
+ saveCounters();
+}
+function renderCounters(){
+ let el=document.getElementById('counterList');
+ el.innerHTML='';
+ counters.forEach((c,i)=>{
+ let box=document.createElement('div');
+ box.className='card';
+ let title=document.createElement('h3');
+ title.textContent=c.name;
+ let number=document.createElement('div');
+ number.className='big';
+ number.textContent=c.value;
+ let plus=document.createElement('button');
+ plus.textContent='+1';
+ plus.onclick=()=>{c.value++;saveCounters()};
+ let minus=document.createElement('button');
+ minus.textContent='−1';
+ minus.onclick=()=>{c.value--;saveCounters()};
+ let reset=document.createElement('button');
+ reset.textContent='Nollställ';
+ reset.onclick=()=>{c.value=0;saveCounters()};
+ let del=document.createElement('button');
+ del.textContent='Ta bort';
+ del.onclick=()=>{counters.splice(i,1);saveCounters()};
+ box.append(title,number,plus,minus,reset,del);
+ el.appendChild(box);
+ });
+}
+renderCounters();
+
+// SPINNING WHEEL
+let wheelOptions=JSON.parse(localStorage.getItem('charlieWheelOptions')||'[]');
+function saveWheel(){
+ localStorage.setItem('charlieWheelOptions',JSON.stringify(wheelOptions));
+ renderWheel();
+}
+function addWheelOption(){
+ let input=document.getElementById('wheelInput');
+ let value=input.value.trim();
+ if(!value)return;
+ wheelOptions.push(value);
+ input.value='';
+ saveWheel();
+}
+function renderWheel(){
+ let list=document.getElementById('wheelList');
+ list.innerHTML='';
+ wheelOptions.forEach((option,i)=>{
+ let li=document.createElement('li');
+ li.textContent=option+' ';
+ let del=document.createElement('button');
+ del.textContent='Ta bort';
+ del.onclick=()=>{wheelOptions.splice(i,1);saveWheel()};
+ li.appendChild(del);
+ list.appendChild(li);
+ });
+}
+function clearWheel(){
+ wheelOptions=[];
+ saveWheel();
+ document.getElementById('wheelResult').textContent='🎡';
+}
+function spinWheel(){
+ if(!wheelOptions.length){alert('Lägg till alternativ först!');return}
+ let result=wheelOptions[Math.floor(Math.random()*wheelOptions.length)];
+ document.getElementById('wheelResult').textContent='🎉 '+result;
+}
+renderWheel();
+
+// SPELKODER OCH ADMIN
+const ADMIN_CODE='3434';
+let gameCodes=JSON.parse(localStorage.getItem('charlieGameCodes')||'[]');
+let gameAccess=sessionStorage.getItem('charlieGameAccess')==='yes';
+
+function saveGameCodes(){
+ localStorage.setItem('charlieGameCodes',JSON.stringify(gameCodes));
+ renderGameCodes();
+}
+function redeemGameCode(){
+ let input=document.getElementById('gameCodeInput');
+ let code=input.value.trim().toUpperCase();
+ let message=document.getElementById('codeMessage');
+ if(!code){message.textContent='Skriv en kod först.';return}
+
+ // Admin-koden öppnar ENDAST administratörspanelen.
+ if(code===ADMIN_CODE){
+  document.getElementById('adminPanel').style.display='block';
+  document.getElementById('gameArea').style.display='none';
+  message.textContent='Administratörspanelen är öppnad!';
+  renderGameCodes();
+  input.value='';
+  return;
+ }
+
+ // Vanliga spelkoder låser upp spelen.
+ let found=gameCodes.find(c=>c.code===code&&!c.used);
+ if(!found){
+  message.textContent='Fel kod eller koden har redan använts.';
+  return;
+ }
+ found.used=true;
+ saveGameCodes();
+ gameAccess=true;
+ sessionStorage.setItem('charlieGameAccess','yes');
+ document.getElementById('gameArea').style.display='block';
+ document.getElementById('adminPanel').style.display='none';
+ message.textContent='Koden fungerade! Spelen är upplåsta.';
+ input.value='';
+}
+function createGameCodes(){
+ let amount=parseInt(document.getElementById('codeAmount').value,10);
+ if(!Number.isInteger(amount)||amount<1||amount>100){
+  alert('Välj mellan 1 och 100 koder.');
+  return;
+ }
+ for(let i=0;i<amount;i++){
+  let code;
+  do{
+   code='GAME-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  }while(gameCodes.some(c=>c.code===code));
+  gameCodes.push({code:code,used:false});
+ }
+ saveGameCodes();
+ document.getElementById('createdMessage').textContent=amount+' nya koder har skapats!';
+}
+function renderGameCodes(){
+ let list=document.getElementById('gameCodeList');
+ if(!list)return;
+ list.innerHTML='';
+ gameCodes.forEach((item,i)=>{
+  let row=document.createElement('div');
+  row.className='codeitem';
+  let info=document.createElement('span');
+  info.textContent=item.code+' – '+(item.used?'Använd':'Inte använd');
+  let copy=document.createElement('button');
+  copy.textContent='Kopiera';
+  copy.onclick=()=>navigator.clipboard.writeText(item.code);
+  let del=document.createElement('button');
+  del.textContent='Ta bort';
+  del.onclick=()=>{gameCodes.splice(i,1);saveGameCodes()};
+  row.append(info,copy,del);
+  list.appendChild(row);
+ });
+}
+function closeAdmin(){
+ document.getElementById('adminPanel').style.display='none';
+ document.getElementById('codeMessage').textContent='';
+}
+if(gameAccess)document.getElementById('gameArea').style.display='block';
+
+// SPEL
+function openGame(name){
+ document.getElementById('gameScreen').style.display='block';
+ document.getElementById('gameContent').innerHTML='';
+ if(name==='tic')startTic();
+ if(name==='snake')startSnake();
+ if(name==='runner')startRunner();
+ if(name==='reflex')startReflex();
+}
+function closeGame(){
+ document.getElementById('gameScreen').style.display='none';
+ document.getElementById('gameContent').innerHTML='';
+}
+
+// TRE I RAD
+function startTic(){
+ let el=document.getElementById('gameContent');
+ el.innerHTML='<h2>❎ Tre i rad</h2><p id="ticStatus">Spelare X börjar</p><div class="gameboard" id="ticBoard"></div><button onclick="startTic()">Starta om</button>';
+ let board=Array(9).fill('');
+ let player='X',over=false;
+ let grid=document.getElementById('ticBoard');
+ function draw(){
+  grid.innerHTML='';
+  board.forEach((v,i)=>{
+   let b=document.createElement('button');
+   b.className='cell';
+   b.textContent=v;
+   b.onclick=()=>{
+    if(over||board[i])return;
+    board[i]=player;
+    if(checkWin()){
+     document.getElementById('ticStatus').textContent='Spelare '+player+' vann!';
+     over=true;
+    }else if(board.every(Boolean)){
+     document.getElementById('ticStatus').textContent='Oavgjort!';
+     over=true;
+    }else{
+     player=player==='X'?'O':'X';
+     document.getElementById('ticStatus').textContent='Spelare '+player+'s tur';
+    }
+    draw();
+   };
+   grid.appendChild(b);
+  });
+ }
+ function checkWin(){
+  return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(i=>board[i]===player));
+ }
+ draw();
+}
+
+// SNAKE
+function startSnake(){
+ let el=document.getElementById('gameContent');
+ el.innerHTML='<h2>🐍 Snake</h2><p>Styr med piltangenterna.</p><canvas id="snakeCanvas" width="300" height="300"></canvas><p id="snakeScore">Poäng: 0</p><button onclick="startSnake()">Starta om</button>';
+ let canvas=document.getElementById('snakeCanvas'),ctx=canvas.getContext('2d');
+ let snake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}],dir={x:1,y:0};
+ let food={x:12,y:12},score=0,dead=false;
+ function key(e){
+  let keys={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
+  if(keys[e.key]&&!(keys[e.key].x===-dir.x&&keys[e.key].y===-dir.y)){
+   dir=keys[e.key];e.preventDefault();
+  }
+ }
+ document.addEventListener('keydown',key);
+ let timer=setInterval(()=>{
+  if(dead){clearInterval(timer);document.removeEventListener('keydown',key);return}
+  let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=15||head.y>=15||snake.some(s=>s.x===head.x&&s.y===head.y)){
+   dead=true;ctx.fillStyle='white';ctx.font='20px Arial';ctx.fillText('Game over!',95,150);return;
+  }
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){
+   score++;food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};
+  }else snake.pop();
+  ctx.fillStyle='#020617';ctx.fillRect(0,0,300,300);
+  ctx.fillStyle='#22c55e';snake.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18));
+  ctx.fillStyle='#ef4444';ctx.fillRect(food.x*20,food.y*20,18,18);
+  document.getElementById('snakeScore').textContent='Poäng: '+score;
+ },130);
+}
+
+// MEGA-LÖPAREN
+function startRunner(){
+ let el=document.getElementById('gameContent');
+ el.innerHTML='<h2>⚡ Mega-löparen</h2><p>Tryck mellanslag eller klicka på Hoppa.</p><canvas id="runnerCanvas" width="500" height="180"></canvas><button id="jumpButton">Hoppa!</button><button onclick="startRunner()">Starta om</button><p id="runnerScore">Poäng: 0</p>';
+ let c=document.getElementById('runnerCanvas'),ctx=c.getContext('2d');
+ let y=130,vy=0,obstacles=[],score=0,over=false;
+ function jump(){if(y>=130&&!over)vy=-12}
+ document.getElementById('jumpButton').onclick=jump;
+ function key(e){if(e.code==='Space'){e.preventDefault();jump()}}
+ document.addEventListener('keydown',key);
+ function frame(){
+  if(over){document.removeEventListener('keydown',key);return}
+  ctx.clearRect(0,0,500,180);
+  vy+=0.6;y+=vy;if(y>130){y=130;vy=0}
+  if(Math.random()<0.025)obstacles.push({x:500});
+  obstacles.forEach(o=>o.x-=5);
+  obstacles=obstacles.filter(o=>o.x>-30);
+  ctx.fillStyle='#38bdf8';ctx.fillRect(50,y,25,30);
+  ctx.fillStyle='#ef4444';
+  obstacles.forEach(o=>{
+   ctx.fillRect(o.x,135,20,25);
+   if(o.x<75&&o.x+20>50&&y+30>135){over=true}
+  });
+  ctx.fillStyle='white';ctx.fillRect(0,165,500,3);
+  score++;document.getElementById('runnerScore').textContent='Poäng: '+Math.floor(score/5);
+  if(over){ctx.fillStyle='white';ctx.font='24px Arial';ctx.fillText('Game over!',190,80);document.removeEventListener('keydown',key);return}
+  requestAnimationFrame(frame);
+ }
+ frame();
+}
+
+// REFLEX
+function startReflex(){
+ let el=document.getElementById('gameContent');
+ el.innerHTML='<h2>⏱️ Reflexspel</h2><p id="reflexText">Tryck på start och vänta på grönt!</p><button id="reflexButton">Starta</button>';
+ let btn=document.getElementById('reflexButton'),txt=document.getElementById('reflexText');
+ let state='idle',start=0,timer;
+ btn.onclick=()=>{
+  if(state==='idle'){
+   state='wait';btn.textContent='Vänta...';btn.style.background='#ef4444';
+   txt.textContent='Vänta tills knappen blir grön!';
+   timer=setTimeout(()=>{
+    if(state!=='wait')return;
+    state='ready';start=Date.now();btn.textContent='TRYCK NU!';btn.style.background='#22c55e';
+   },1000+Math.random()*3000);
+  }else if(state==='wait'){
+   clearTimeout(timer);state='idle';btn.textContent='För tidigt! Försök igen';btn.style.background='#38bdf8';txt.textContent='Du tryckte för tidigt.';
+  }else if(state==='ready'){
+   let time=Date.now()-start;state='idle';btn.textContent='Försök igen';btn.style.background='#38bdf8';txt.textContent='Din reaktionstid: '+time+' ms';
+  }
+ };
+}
+</script>
+</body>
+</html>
